@@ -1,0 +1,138 @@
+# Import the ABC module to define an abstract base class
+from abc import ABC, abstractmethod
+import random
+
+# Define an abstract base class for tableware
+class Tableware(ABC):
+    """
+    Abstract base class representing tableware items.
+    """
+    def __init__(self, material):
+        # Initialize tableware with material
+        self.material = material
+
+    def __str__(self):
+        # Return a string representation of the tableware
+        return f"{self.__class__.__name__} made of {self.material}"
+
+    @abstractmethod
+    def use(self):
+        # Abstract method to define usage behavior
+        pass
+
+# Define a subclass for dinnerware
+class Dinnerware(Tableware):
+    """
+    Subclass representing dinnerware (e.g., plates).
+    """
+    def __init__(self, material, size):
+        super().__init__(material)
+        self.size = size
+
+    def __repr__(self):
+        # Return a debugging representation of the dinnerware
+        return f"{self.__class__.__name__}(material={self.material}, size={self.size})"
+
+# Define a subclass for drinkware
+class Drinkware(Tableware):
+    """
+    Subclass representing drinkware (e.g., glasses).
+    """
+    def __init__(self, material, capacity):
+        super().__init__(material)
+        self.capacity = capacity
+
+    def __repr__(self):
+        # Return a debugging representation of the drinkware
+        return f"{self.__class__.__name__}(material={self.material}, capacity={self.capacity})"
+
+# Define a subclass for plates
+class Plate(Dinnerware):
+    """
+    Subclass representing plates.
+    """
+    def __init__(self, material, size, shape):
+        super().__init__(material, size)
+        self.shape = shape
+
+    def __str__(self):
+        return f"{self.shape} {super().__str__()}"
+
+    def use(self):
+        # Define usage behavior for a plate
+        return f"Using {self} for dinner"
+
+# Define a subclass for cups
+class Cup(Drinkware):
+    """
+    Subclass representing cups.
+    """
+    def __init__(self, material, capacity, *args, **kwargs):
+        super().__init__(material, capacity)
+        self.features = args
+        self.options = kwargs
+
+    def __str__(self):
+        features_str = ", ".join(self.features)
+        options_str = ", ".join(f"{key}={value}" for key, value in self.options.items())
+        return f"{self.material} {self.__class__.__name__} ({self.capacity} capacity) with {features_str} and {options_str}"
+
+    def use(self):
+        # Define usage behavior for a cup
+        return f"Using {self} for drinks"
+
+# Function to create a list of tableware
+def create_tableware(*args, **kwargs):
+    tableware_list = []
+    for thing in args:
+        if isinstance(thing, Tableware):
+            tableware_list.append(thing)
+    for key, value in kwargs.items():
+        if isinstance(value, Tableware):
+            tableware_list.append(value)
+    return tableware_list
+
+# Test the implementation
+materials = ["ceramic", "plastic", "glass", "metal"]
+shapes = ["round", "square", "triangle"]
+sizes = ["large", "small", "medium"]
+capacities = ["8oz", "16oz", "20oz"]
+features = ["handle", "insulated", "straw"]
+colors = ["clear", "red", "blue"]
+
+plate = Plate(random.choice(materials), random.choice(sizes), random.choice(shapes))
+glass = Cup(random.choice(materials), random.choice(capacities), random.choice(features), color=random.choice(colors))
+
+print(plate.use())
+print(glass.use())
+
+# Unit tests for the implementation
+import unittest
+
+class TestTableware(unittest.TestCase):
+    """
+    Test suite for tableware classes.
+    """
+    def test_polymorphic_types(self):
+        # Test if objects are instances of correct classes
+        plate = Plate("ceramic", "large", "round")
+        cup = Cup("glass", "16oz", "handle", "insulated", color="clear")
+        self.assertTrue(isinstance(plate, Tableware))
+        self.assertTrue(isinstance(glass, Tableware))
+        self.assertTrue(type(plate) == Plate)
+        self.assertTrue(type(cup) == Cup)
+
+    def test_inherited_methods(self):
+        # Test if objects have inherited attributes and methods
+        plate = Plate("ceramic", "large", "round")
+        glass = Cup("glass", "16oz", "handle", "insulated", color="clear")
+        self.assertEqual(plate.material, "ceramic")
+        self.assertEqual(glass.capacity, "16oz")
+
+    def test_list_usage(self):
+        # Test if tableware objects can be stored in a list
+        tableware_list = [Plate("ceramic", "large", "round"), Cup("glass", "16oz", "handle", "insulated", color="clear")]
+        self.assertEqual(len(tableware_list), 2)
+
+if __name__ == '__main__':
+    unittest.main()
